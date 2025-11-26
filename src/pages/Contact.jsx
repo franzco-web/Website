@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from 'lucide-react';
+import emailjs from '@emailjs/browser';
+
 
 const Contact = () => {
+  const form = useRef();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -11,17 +14,58 @@ const Contact = () => {
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    setIsSubmitted(true);
-    setTimeout(() => setIsSubmitted(false), 3000);
+    setIsLoading(true);
+    setError('');
+
+
+    try {
+      const response = await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          projectType: formData.projectType,
+          message: formData.message
+        },
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      );
+      
+      console.log('Email sent successfully:', response);
+      setIsSubmitted(true);
+      
+      // Reset form
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        company: '',
+        projectType: '',
+        message: ''
+      });
+      
+      setTimeout(() => setIsSubmitted(false), 5000);
+    } catch (error) {
+      console.error('Failed to send email:', error);
+      setError('Failed to send message. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
+
 
   const contactInfo = [
     {
@@ -50,6 +94,7 @@ const Contact = () => {
     }
   ];
 
+
   const projectTypes = [
     'Residential Complex',
     'Commercial Office',
@@ -58,6 +103,7 @@ const Contact = () => {
     'Educational Institution',
     'Other'
   ];
+
 
   return (
     <>
@@ -162,6 +208,7 @@ const Contact = () => {
         `}
       </style>
 
+
       <section className="w-full bg-white">
         {/* Hero Section */}
         <div className="w-full bg-[#FAECEA] py-16 md:py-20 px-4 sm:px-6 lg:px-8 contact-hero">
@@ -177,6 +224,7 @@ const Contact = () => {
             </p>
           </div>
         </div>
+
 
         {/* Contact Info Cards */}
         <div className="contact-cards-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 -mt-12">
@@ -209,6 +257,7 @@ const Contact = () => {
           </div>
         </div>
 
+
         {/* Main Content Grid */}
         <div className="contact-main-section max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 contact-main-grid">
@@ -221,6 +270,7 @@ const Contact = () => {
                 Fill out the form below and we'll get back to you within 24 hours.
               </p>
 
+
               {isSubmitted && (
                 <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
                   <CheckCircle size={20} className="text-green-600 flex-shrink-0" />
@@ -230,7 +280,15 @@ const Contact = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+
+              {error && (
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="font-poppins text-sm text-red-800">{error}</p>
+                </div>
+              )}
+
+
+              <form ref={form} onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block font-poppins text-sm font-medium text-[#3B2327] mb-2">
                     Full Name *
@@ -246,6 +304,7 @@ const Contact = () => {
                     placeholder="John Doe"
                   />
                 </div>
+
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -278,6 +337,7 @@ const Contact = () => {
                     />
                   </div>
                 </div>
+
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -316,6 +376,7 @@ const Contact = () => {
                   </div>
                 </div>
 
+
                 <div>
                   <label htmlFor="message" className="block font-poppins text-sm font-medium text-[#3B2327] mb-2">
                     Project Details *
@@ -332,15 +393,18 @@ const Contact = () => {
                   />
                 </div>
 
+
                 <button
                   type="submit"
-                  className="contact-submit-btn bg-[#C34A36] text-white font-poppins font-medium text-base px-8 py-4 rounded-lg transition-all hover:bg-[#A33B28] focus:outline-none focus:ring-2 focus:ring-[#C34A36] focus:ring-offset-2 inline-flex items-center justify-center gap-2"
+                  disabled={isLoading}
+                  className="contact-submit-btn bg-[#C34A36] text-white font-poppins font-medium text-base px-8 py-4 rounded-lg transition-all hover:bg-[#A33B28] focus:outline-none focus:ring-2 focus:ring-[#C34A36] focus:ring-offset-2 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span>Send Message</span>
-                  <Send size={18} />
+                  <span>{isLoading ? 'Sending...' : 'Send Message'}</span>
+                  {!isLoading && <Send size={18} />}
                 </button>
               </form>
             </div>
+
 
             {/* Right Column - Additional Info */}
             <div className="space-y-8">
@@ -364,6 +428,7 @@ const Contact = () => {
                   ))}
                 </div>
               </div>
+
 
               <div className="contact-sidebar-section bg-white rounded-2xl shadow-lg p-6 md:p-8">
                 <h3 className="contact-sidebar-heading font-unbounded text-xl md:text-2xl font-bold text-[#3B2327] mb-6">
@@ -403,5 +468,6 @@ const Contact = () => {
     </>
   );
 };
+
 
 export default Contact;
