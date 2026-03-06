@@ -6,7 +6,14 @@ const Hero = () => {
   const [isVideoMode, setIsVideoMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
+  const [isBgLoaded, setIsBgLoaded] = useState(false);
   const videoRef = useRef(null);
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = HeroBg;
+    img.onload = () => setIsBgLoaded(true);
+  }, []);
 
   useEffect(() => {
     if (isVideoMode && videoRef.current) {
@@ -30,7 +37,7 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative w-full min-h-[90vh] overflow-hidden">
+    <section className="relative w-full min-h-[90vh] overflow-hidden bg-[#18191A]">
       {/* HeroBg as Thumbnail - All Devices Initial State */}
       {!isVideoMode && (
         <div
@@ -58,9 +65,9 @@ const Hero = () => {
         </video>
       )}
 
-      {/* Loading Spinner - Shows while video is buffering */}
-      {isVideoLoading && (
-        <div className="absolute inset-0 flex items-center justify-center z-30 bg-black/30 backdrop-blur-sm">
+      {/* Loading Spinner - Shows while video is buffering or image is loading */}
+      {(isVideoLoading || (!isVideoMode && !isBgLoaded)) && (
+        <div className="absolute inset-0 flex items-center justify-center z-30 bg-[#18191A] backdrop-blur-sm">
           <div className="relative">
             <svg
               className="w-12 h-12 sm:w-16 sm:h-16 text-white/20 animate-spin"
@@ -83,9 +90,8 @@ const Hero = () => {
 
       {/* Full Dark Overlay - appears in video mode */}
       <div
-        className={`absolute inset-0 bg-black transition-opacity duration-700 ${
-          isVideoMode ? 'opacity-50' : 'opacity-0 pointer-events-none'
-        }`}
+        className={`absolute inset-0 bg-black transition-opacity duration-700 ${isVideoMode ? 'opacity-50' : 'opacity-0 pointer-events-none'
+          }`}
         style={{ backdropFilter: isVideoMode ? 'blur(3px)' : 'none' }}
       />
 
@@ -156,13 +162,12 @@ const Hero = () => {
 
       {/* Top Right Description - appears in video mode (desktop only) */}
       <div
-        className={`absolute top-16 right-16 max-w-[620px] z-30 transition-all duration-1000 delay-500 hidden lg:block ${
-          isVideoMode ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'
-        }`}
+        className={`absolute top-16 right-16 max-w-[620px] z-30 transition-all duration-1000 delay-500 hidden lg:block ${isVideoMode ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'
+          }`}
       >
         <p className="font-poppins text-white text-[16px] font-medium leading-[150%]">
-          Transform empty amenity spaces into revenue-generating fitness destinations. 
-          FranzCo delivers end-to-end gym installations for residential societies, corporate 
+          Transform empty amenity spaces into revenue-generating fitness destinations.
+          FranzCo delivers end-to-end gym installations for residential societies, corporate
           buildings, and hospitality projects across India.
         </p>
       </div>
